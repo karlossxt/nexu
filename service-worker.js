@@ -6,7 +6,7 @@
    - Tiles / fuentes: cache-first.
    - Nunca cachea peticiones de API (POST/GET dinámicos) ni Supabase.
    ============================================================================ */
-const VERSION = 'zv-fusion-v56';
+const VERSION = 'zv-fusion-v57';
 const RUNTIME_MAX_ENTRIES = 400; // tope para tiles/CDN: evita llenar el almacenamiento del móvil
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
@@ -77,7 +77,8 @@ function offlineResponse() {
 }
 
 function isApi(url) {
-  return /\/api\//.test(url.pathname) || /supabase\.co/.test(url.hostname) || /rss2json|allorigins|router\.project-osrm/.test(url.hostname + url.pathname);
+  // /a/<id> devuelve una vista previa (bots) o redirige (personas): siempre a red.
+  return /\/api\//.test(url.pathname) || /^\/a\//.test(url.pathname) || /supabase\.co/.test(url.hostname) || /rss2json|allorigins|router\.project-osrm/.test(url.hostname + url.pathname);
 }
 function isTileOrFont(url) {
   return /tile|arcgisonline|openstreetmap|basemaps|fonts\.gstatic|fonts\.googleapis|cdnjs|jsdelivr|unpkg/.test(url.hostname + url.pathname);

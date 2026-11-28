@@ -4,6 +4,17 @@
   <url><loc>https://www.zero-vial.com.mx/acerca.html</loc><priority>0.7</priority></url>
   <url><loc>https://www.zero-vial.com.mx/servicios.html</loc><priority>0.7</priority></url>
   <url><loc>https://www.zero-vial.com.mx/ayuda.html</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/cdmx/marchas-hoy</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/hoy-no-circula</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/mexico-queretaro</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/mexico-puebla</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/puebla-orizaba</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/cuernavaca-acapulco</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/arco-norte</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/guadalajara-colima</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/monterrey-nuevo-laredo</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/toluca-mexico</loc><priority>0.6</priority></url>
+  <url><loc>https://www.zero-vial.com.mx/carretera/saltillo-monterrey</loc><priority>0.6</priority></url>
   <url><loc>https://www.zero-vial.com.mx/terminos.html</loc><priority>0.4</priority></url>
   <url><loc>https://www.zero-vial.com.mx/privacidad.html</loc><priority>0.4</priority></url>
 </urlset>
