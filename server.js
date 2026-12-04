@@ -69,7 +69,7 @@ const PUBLIC_FILES = new Set([
   'index.html', 'acerca.html', 'ayuda.html', 'servicios.html', 'privacidad.html', 'terminos.html',
   'red-vial.js', 'favicon.png', 'favicon-256.png', 'apple-touch-icon.png',
   'logo11.png', 'logo11-white.png', 'zero-logo.png', 'zero-mark.png',
-  'zero-mark-v2.svg', 'sitemap.xml', 'robots.txt', 'casetas-data.js',
+  'zero-mark-v2.svg', 'og-zero-vial.png', 'sitemap.xml', 'robots.txt', 'casetas-data.js',
   'manifest.webmanifest', 'service-worker.js', 'landing-city-v1.png', 'landing-city-v1.webp',
   'fusion/fusion.css', 'fusion/polish.css', 'fusion/fusion.js', 'fusion/tolls-data.js',
   ...String(ENV.EXTRA_PUBLIC_FILES || '').split(',').map(s => s.trim()).filter(Boolean)
@@ -273,6 +273,22 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/groq') return await handleGroq(req, res, url);
     if (url.pathname === '/api/config') return handleConfig(res);
+    // Rutas públicas que en Vercel son rewrites (ver vercel.json).
+    const pretty = url.pathname.match(/^\/a\/([^/]+)$/) ? ['share', 'id', RegExp.$1]
+      : url.pathname.match(/^\/carretera\/([^/]+)$/) ? ['corridor', 'slug', RegExp.$1]
+      : url.pathname === '/cdmx/marchas-hoy' ? ['corridor', 'slug', 'marchas-cdmx']
+      : url.pathname === '/hoy-no-circula' ? ['corridor', 'slug', 'hoy-no-circula'] : null;
+    if (pretty) {
+      try {
+        let val = pretty[2]; try { val = decodeURIComponent(val); } catch {}
+        const u2 = new URL(url.href); u2.searchParams.set(pretty[1], val);
+        return await runVercelStyle('./api/' + pretty[0] + '.js', req, res, u2);
+      } catch (e) {
+        console.error('[' + url.pathname + ']', e && e.stack ? e.stack : e);
+        if (!res.headersSent) return sendJson(res, 500, { error: 'error interno' });
+        return res.end();
+      }
+    }
     if (url.pathname === '/api/feed' || url.pathname === '/api/geocode' || url.pathname === '/api/agenda' || url.pathname === '/api/traffic') {
       try {
         return await runVercelStyle('./' + url.pathname.slice(1) + '.js', req, res, url);

@@ -390,6 +390,11 @@ body.user-mode #circula{ display:flex; }
 }
 @media(max-height:700px){#landing{align-items:flex-start;}#landing-card{margin:auto;}}
 @media(prefers-reduced-transparency:reduce){#landing-card{background:rgba(9,23,42,.94);backdrop-filter:none;}}
+/* Entrada directa: la pantalla de acceso ya no tapa la app; se muestra solo si el código la pide (recuperación, error OAuth, cierre de sesión). */
+#landing{display:none;}
+#guest-banner .gb-close{padding:4px 8px;background:transparent;color:inherit;font-size:14px;line-height:1;opacity:.7;}
+#guest-banner .gb-close:hover{opacity:1;}
+body.guest-banner-closed #guest-banner{display:none!important;}
 
 
 .zv-ticker{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:rgba(225,29,72,.12);border:1px solid rgba(225,29,72,.35);font-size:13px;overflow:hidden}
@@ -1817,7 +1822,7 @@ body.operator-authorized .agenda-import-btn{ display:inline-flex; }
   <button type="button" onclick="window.Fusion && Fusion.trip.open()" aria-label="Modo Viaje"><i class="fa-solid fa-car-on"></i><span>Viaje</span></button>
   <button type="button" onclick="openAuthModal()" aria-label="Perfil"><i class="fa-solid fa-circle-user"></i><span>Perfil</span></button>
 </nav>
-  <div id="guest-banner"><i class="fa-solid fa-circle-info"></i><span>Modo invitado: tus preferencias sólo se guardan en este dispositivo.</span><button onclick="openAuthModal()"><i class="fa-solid fa-user-plus"></i> Crear cuenta</button></div>
+  <div id="guest-banner"><i class="fa-solid fa-circle-info"></i><span>Modo invitado: tus preferencias sólo se guardan en este dispositivo.</span><button onclick="openAuthModal()"><i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión</button><button onclick="openAuthModal()"><i class="fa-solid fa-user-plus"></i> Crear cuenta</button><button class="gb-close" onclick="closeGuestBanner()" aria-label="Cerrar aviso" title="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
   <section id="focus-banner" class="focus-banner" aria-live="polite">
     <span class="fb-icon"><i class="fa-solid fa-location-crosshairs"></i></span>
     <span class="fb-copy"><small>INCIDENTE ENFOCADO EN EL MAPA</small><b id="focus-title">—</b></span>
@@ -3770,7 +3775,9 @@ function shareAlert(id) {
     const placeLabel = approx ? 'Ubicación aproximada' : 'Ubicación';
     const trafico = alert.category === 'road' && alert.trafico ? `\n🚦 *Tráfico:* ${trafficStyle(alert.trafico).label}` : '';
     const locLine = `📍 *${placeLabel}:* ${alert.location}${mapUrl || !approx ? '' : ' (sin ubicación exacta)'}`;
-    const linkLine = mapUrl ? `\n🗺️ *Ver en el mapa:* ${mapUrl}` : `\n🌐 *Más alertas:* https://www.zero-vial.com.mx`;
+    const shareRef = alert.external_id || alert.central_id || '';
+    const shareUrl = shareRef ? `https://www.zero-vial.com.mx/a/${encodeURIComponent(shareRef)}` : '';
+    const linkLine = shareUrl ? `\n🔗 *Ver la alerta:* ${shareUrl}` : mapUrl ? `\n🗺️ *Ver en el mapa:* ${mapUrl}` : `\n🌐 *Más alertas:* https://www.zero-vial.com.mx`;
     const text = `🚨 *ZERO VIAL - ALERTA* 🚨\n\n📌 *Evento:* ${alert.title}\n${locLine}${trafico}${alertSourceLabel(alert)?`\n📰 *${alertSourceLabel(alert)}*`:''}${linkLine}`;
     window.open(LINKS.waShare.replace('{t}', encodeURIComponent(text)), '_blank');
 }
@@ -4713,8 +4720,45 @@ async function saveUserPreferences() {
   if(error) return prefMessage('Se guardaron en el dispositivo, pero Supabase respondió: '+error.message,true);
   prefMessage('Preferencias guardadas y sincronizadas.');
 }
+// Deep-link compartible: /?alert=<external_id | id>. Se lee una sola vez al cargar.
+let ZV_SHARED_ALERT = '';
+try { ZV_SHARED_ALERT = String(new URLSearchParams(window.location.search).get('alert') || '').trim().slice(0, 200); } catch(e) {}
+function closeGuestBanner() {
+  document.body.classList.add('guest-banner-closed');
+  try { sessionStorage.setItem('zero_vial_guest_banner_closed','1'); } catch(e) {}
+}
+try { if(sessionStorage.getItem('zero_vial_guest_banner_closed')==='1') document.body.classList.add('guest-banner-closed'); } catch(e) {}
+const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function openSharedAlertFromUrl() {
+  const ref=ZV_SHARED_ALERT; if(!ref) return;
+  ZV_SHARED_ALERT='';
+  try { history.replaceState(null,'',window.location.pathname+window.location.hash); } catch(e) {}
+  const match=list=>(list||[]).find(x=>x&&(x.external_id===ref||x.central_id===ref||String(x.id)===ref));
+  let a=match(alerts)||match(historicalAlerts);
+  if(!a) { try { await ensureHistoricalAlerts(); } catch(e) {} a=match(historicalAlerts); }
+  if(!a&&supabaseClient) {
+    try {
+      let q=supabaseClient.from('alerts').select(CENTRAL_ALERT_FIELDS);
+      q=UUID_RE.test(ref)?q.or(`external_id.eq.${ref},id.eq.${ref}`):q.eq('external_id',ref);
+      const {data}=await q.limit(1);
+      if(Array.isArray(data)&&data[0]) { a=centralAlertToUi(data[0],0); historicalAlerts=[...historicalAlerts,a]; }
+    } catch(e) {}
+  }
+  if(!a) return;
+  if(hasAlertPoint(a)) showCenterAlertOnMap(a.id);
+  else setAppView('ahora');
+  openAlertDetail(a.id);
+}
 async function autoBoot() {
+  // Se evalúa antes de que Supabase limpie la URL.
+  const recoveryFlow=/type=recovery/.test(window.location.hash+window.location.search);
+  const oauthPending=!!oauthReturnError();
   await applyServerConfig();
+  const landing=document.getElementById('landing');
+  const alreadyIn=!!zeroVialUser||sessionStorage.getItem('steele_entered')==='1';
+  if(recoveryFlow||oauthPending) { if(!alreadyIn&&landing) landing.style.display='flex'; }
+  else if(!alreadyIn) { try { await enterAsGuest(); } catch(e) { if(landing) landing.style.display='flex'; } }
+  await openSharedAlertFromUrl();
 }
 const onboardingSteps=[
   {icon:'house',title:'Empieza por Ahora',copy:'Revisa el estado del país, las alertas más relevantes y la confianza de cada ubicación. El mapa queda a un toque.'},
@@ -4758,6 +4802,7 @@ function renderOnboarding() {
   document.getElementById('onboarding-next').textContent=onboardingStep===steps.length-1?'Terminar':'Siguiente';
 }
 function maybeStartOnboarding() {
+  if(ZV_SHARED_ALERT) return; // no tapar una alerta compartida
   if(localStorage.getItem('zero_vial_onboarding_done')) return;
   onboardingStep=0; renderOnboarding(); document.getElementById('onboarding')?.classList.add('open');
 }

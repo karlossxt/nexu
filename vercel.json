@@ -52,6 +52,10 @@
     }
   ],
   "rewrites": [
+    { "source": "/a/:id", "destination": "/api/share.js?id=:id" },
+    { "source": "/carretera/:slug", "destination": "/api/corridor.js?slug=:slug" },
+    { "source": "/cdmx/marchas-hoy", "destination": "/api/corridor.js?slug=marchas-cdmx" },
+    { "source": "/hoy-no-circula", "destination": "/api/corridor.js?slug=hoy-no-circula" },
     { "source": "/api/(.*)", "destination": "/api/$1.js" },
     { "source": "/acerca", "destination": "/acerca.html" }
   ]
