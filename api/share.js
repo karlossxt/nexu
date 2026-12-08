@@ -3,7 +3,7 @@
 // las personas son redirigidas a /?alert=<id>, donde la app abre el detalle.
 const U = require('../lib/page-utils');
 
-const BOT_RE = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|Googlebot|Applebot/i;
+const BOT_RE = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|Slackbot|LinkedInBot|Googlebot|Applebot|meta-externalagent|SkypeUriPreview|Pinterest|bingbot|Embedly|Iframely/i;
 const isBot = ua => BOT_RE.test(String(ua || ''));
 
 const DEFAULT_META = {
@@ -33,7 +33,7 @@ function renderShareHtml(id, a) {
 <link rel="canonical" href="${U.esc(url)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Zero Vial">
 <meta property="og:title" content="${U.esc(m.title)}"><meta property="og:description" content="${U.esc(m.description)}">
-<meta property="og:image" content="${U.esc(img)}"><meta property="og:url" content="${U.esc(url)}"><meta property="og:locale" content="es_MX">
+<meta property="og:image" content="${U.esc(img)}"><meta property="og:image:secure_url" content="${U.esc(img)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Zero Vial — Panorama vial y de seguridad en México"><meta property="og:url" content="${U.esc(url)}"><meta property="og:locale" content="es_MX">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${U.esc(m.title)}"><meta name="twitter:description" content="${U.esc(m.description)}"><meta name="twitter:image" content="${U.esc(img)}">
 <script>location.replace(${JSON.stringify(target).replace(/</g, '\\u003c')})</script>
 </head><body><p><a href="${U.esc(target)}">Ver la alerta en Zero Vial</a></p></body></html>`;
