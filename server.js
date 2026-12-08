@@ -67,7 +67,7 @@ const groqLimiter = createRateLimiter({ maxPerMin: MAX_PER_MIN, maxEntries: 2000
 // Solo estos archivos son públicos. Todo lo demás da 404.
 const PUBLIC_FILES = new Set([
   'index.html', 'acerca.html', 'ayuda.html', 'servicios.html', 'privacidad.html', 'terminos.html',
-  'red-vial.js', 'favicon.png', 'favicon-256.png', 'apple-touch-icon.png',
+  'red-vial.js', 'app.js', 'favicon.png', 'favicon-256.png', 'apple-touch-icon.png',
   'logo11.png', 'logo11-white.png', 'zero-logo.png', 'zero-mark.png',
   'zero-mark-v2.svg', 'og-zero-vial.png', 'sitemap.xml', 'robots.txt', 'casetas-data.js',
   'manifest.webmanifest', 'service-worker.js', 'landing-city-v1.png', 'landing-city-v1.webp',
@@ -246,7 +246,7 @@ function serveStatic(req, res, url) {
     const ext = path.extname(rel).toLowerCase();
     const swHeaders = rel === 'service-worker.js' ? { 'Service-Worker-Allowed': '/' } : {};
     const cacheControl = (ext === '.html' || rel === 'service-worker.js') ? 'no-cache'
-      : rel.indexOf('fusion/') === 0 ? 'public, max-age=31536000, immutable'
+      : (rel.indexOf('fusion/') === 0 || rel === 'app.js') ? 'public, max-age=31536000, immutable'
       : /^landing-city-v1\.(png|webp)$/.test(rel) ? 'public, max-age=604800, stale-while-revalidate=86400'
       : 'public, max-age=3600';
     res.writeHead(200, {
