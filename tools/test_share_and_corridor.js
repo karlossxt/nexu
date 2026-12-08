@@ -17,7 +17,7 @@ const ROW = { id: '11111111-1111-4111-8111-111111111111', external_id: 'abc-123'
 const okFetch = rows => async () => ({ ok: true, json: async () => rows });
 
 test('share: bots reciben HTML con Open Graph escapado y caché', async () => {
-  for (const ua of ['WhatsApp/2.23', 'facebookexternalhit/1.1', 'Twitterbot/1.0', 'TelegramBot', 'Discordbot/2.0', 'Slackbot-LinkExpanding', 'LinkedInBot/1.0', 'Googlebot/2.1', 'Applebot/1.0', 'Facebot']) assert.ok(share.isBot(ua), ua);
+  for (const ua of ['meta-externalagent/1.1', 'SkypeUriPreview', 'Pinterest/0.2', 'bingbot/2.0', 'Embedly', 'Iframely', 'WhatsApp/2.23', 'facebookexternalhit/1.1', 'Twitterbot/1.0', 'TelegramBot', 'Discordbot/2.0', 'Slackbot-LinkExpanding', 'LinkedInBot/1.0', 'Googlebot/2.1', 'Applebot/1.0', 'Facebot']) assert.ok(share.isBot(ua), ua);
   const res = mockRes();
   await share.handler({ method: 'GET', query: { id: 'abc-123' }, headers: { 'user-agent': 'WhatsApp/2.23' } }, res, { fetch: okFetch([ROW]) });
   assert.equal(res.code, 200);
@@ -108,4 +108,27 @@ test('esc/safeId/jsonLd', () => {
   assert.equal(U.esc('<a href="x">&\''), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
   assert.equal(U.safeId('a/b'), ''); assert.equal(U.safeId('ok_1.2-3:x'), 'ok_1.2-3:x');
   assert.ok(!U.jsonLd({ a: '</script>' }).includes('<'));
+});
+
+test('og-zero-vial.png: PNG 1200x630 de menos de 200 KB', () => {
+  const fs = require('fs'), path = require('path');
+  const buf = fs.readFileSync(path.join(__dirname, '..', 'og-zero-vial.png'));
+  assert.equal(buf.subarray(1, 4).toString(), 'PNG');
+  assert.equal(buf.readUInt32BE(16), 1200); assert.equal(buf.readUInt32BE(20), 630);
+  assert.ok(buf.length < 200 * 1024, 'pesa ' + buf.length);
+});
+test('Open Graph completo en index, páginas estáticas, share y corredor', async () => {
+  const fs = require('fs'), path = require('path');
+  const need = ['og:image:secure_url', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'og:image"'];
+  const check = (html, name) => { for (const k of need) assert.ok(html.includes('property="' + (k.endsWith('"') ? k : k + '"')), name + ' sin ' + k); assert.match(html, /og-zero-vial\.png/); };
+  const root = path.join(__dirname, '..');
+  for (const f of ['index', 'acerca', 'servicios', 'ayuda']) {
+    const html = fs.readFileSync(path.join(root, f + '.html'), 'utf8');
+    check(html, f);
+    for (const k of ['og:site_name', 'og:title', 'og:description', 'og:url', 'og:type']) assert.ok(html.includes('property="' + k + '"'), f + ' sin ' + k);
+    assert.match(html, /name="twitter:card" content="summary_large_image"/); assert.match(html, /rel="canonical"/); assert.match(html, /name="description"/);
+  }
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /og:locale" content="es_MX"/);
+  check(share.renderShareHtml('abc', null), 'share');
+  check(corridor.renderCorridor('arco-norte', []), 'corredor');
 });

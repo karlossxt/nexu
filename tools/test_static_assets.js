@@ -66,6 +66,7 @@ test('server.js sirve los assets del parche y vercel.json los despliega', async 
   const assets = [
     { path: '/', type: 'text/html' },
     { path: '/landing-city-v1.png', type: 'image/png' },
+    { path: '/og-zero-vial.png', type: 'image/png' },
     { path: '/landing-city-v1.webp', type: 'image/webp' },
     { path: '/manifest.webmanifest', type: 'application/manifest+json' },
     { path: '/fusion/fusion.css', type: 'text/css' },
