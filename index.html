@@ -1822,7 +1822,7 @@ body.operator-authorized .agenda-import-btn{ display:inline-flex; }
   <button type="button" onclick="window.Fusion && Fusion.trip.open()" aria-label="Modo Viaje"><i class="fa-solid fa-car-on"></i><span>Viaje</span></button>
   <button type="button" onclick="openAuthModal()" aria-label="Perfil"><i class="fa-solid fa-circle-user"></i><span>Perfil</span></button>
 </nav>
-  <div id="guest-banner"><i class="fa-solid fa-circle-info"></i><span>Modo invitado: tus preferencias sólo se guardan en este dispositivo.</span><button onclick="openAuthModal()"><i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión</button><button onclick="openAuthModal()"><i class="fa-solid fa-user-plus"></i> Crear cuenta</button><button class="gb-close" onclick="closeGuestBanner()" aria-label="Cerrar aviso" title="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+  <div id="guest-banner"><i class="fa-solid fa-circle-info"></i><span>Modo invitado: tus preferencias sólo se guardan en este dispositivo.</span><button onclick="setAuthMode('login');openAuthModal()"><i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión</button><button onclick="setAuthMode('register');openAuthModal()"><i class="fa-solid fa-user-plus"></i> Crear cuenta</button><button class="gb-close" onclick="closeGuestBanner()" aria-label="Cerrar aviso" title="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
   <section id="focus-banner" class="focus-banner" aria-live="polite">
     <span class="fb-icon"><i class="fa-solid fa-location-crosshairs"></i></span>
     <span class="fb-copy"><small>INCIDENTE ENFOCADO EN EL MAPA</small><b id="focus-title">—</b></span>
@@ -4722,7 +4722,8 @@ async function saveUserPreferences() {
 }
 // Deep-link compartible: /?alert=<external_id | id>. Se lee una sola vez al cargar.
 let ZV_SHARED_ALERT = '';
-try { ZV_SHARED_ALERT = String(new URLSearchParams(window.location.search).get('alert') || '').trim().slice(0, 200); } catch(e) {}
+let ZV_FROM_SHARED_LINK = false; // sigue en true aunque ZV_SHARED_ALERT se limpie al abrir la alerta
+try { ZV_SHARED_ALERT = String(new URLSearchParams(window.location.search).get('alert') || '').trim().slice(0, 200); ZV_FROM_SHARED_LINK = !!ZV_SHARED_ALERT; } catch(e) {}
 function closeGuestBanner() {
   document.body.classList.add('guest-banner-closed');
   try { sessionStorage.setItem('zero_vial_guest_banner_closed','1'); } catch(e) {}
@@ -4745,6 +4746,9 @@ async function openSharedAlertFromUrl() {
     } catch(e) {}
   }
   if(!a) return;
+  // Si el filtro de tiempo por defecto ocultaría el pin de la alerta compartida, se amplía.
+  const ageH=(Date.now()-new Date(a.time).getTime())/3600000;
+  if(uRange>0&&isFinite(ageH)&&ageH>uRange&&!isScheduledActive(a)) setRange(ageH<=24?24:0);
   if(hasAlertPoint(a)) showCenterAlertOnMap(a.id);
   else setAppView('ahora');
   openAlertDetail(a.id);
@@ -4802,7 +4806,7 @@ function renderOnboarding() {
   document.getElementById('onboarding-next').textContent=onboardingStep===steps.length-1?'Terminar':'Siguiente';
 }
 function maybeStartOnboarding() {
-  if(ZV_SHARED_ALERT) return; // no tapar una alerta compartida
+  if(ZV_FROM_SHARED_LINK) return; // no tapar una alerta compartida
   if(localStorage.getItem('zero_vial_onboarding_done')) return;
   onboardingStep=0; renderOnboarding(); document.getElementById('onboarding')?.classList.add('open');
 }
