@@ -48,6 +48,16 @@ function rateLimited(ip) {
   return cur.n>120;
 }
 
+// Mosaicos del mapa configurables (cambiar de proveedor sin desplegar código).
+// TILES_LIGHT_URL / TILES_DARK_URL: plantillas https con {z}/{x}/{y} (y {s} opcional). TILES_ATTRIBUTION: texto plano.
+function tilesConfig() {
+  const ok = u => /^https:\/\/[^\s"'<>]+$/.test(u) && /\{z\}/.test(u) && /\{x\}/.test(u) && /\{y\}/.test(u);
+  const light = String(process.env.TILES_LIGHT_URL || '').trim();
+  const dark = String(process.env.TILES_DARK_URL || '').trim();
+  if (!ok(light)) return null;
+  return { light, dark: ok(dark) ? dark : light, attribution: String(process.env.TILES_ATTRIBUTION || '').trim().slice(0, 200) };
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'método no permitido' });
   if (rateLimited(remoteIp(req))) {
@@ -64,9 +74,11 @@ module.exports = async (req, res) => {
     rss: [rssPri, rssSec || DEFAULT_RSS_SEC],
     model: process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
     reportModel: process.env.REPORT_MODEL || 'openai/gpt-oss-120b',
+    tiles: tilesConfig(),
     supabase: {
       url: (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).trim(),
       anonKey: (process.env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY).trim()
     }
   });
 };
+module.exports.tilesConfig = tilesConfig;

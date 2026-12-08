@@ -132,3 +132,15 @@ test('Open Graph completo en index, páginas estáticas, share y corredor', asyn
   check(share.renderShareHtml('abc', null), 'share');
   check(corridor.renderCorridor('arco-norte', []), 'corredor');
 });
+test('config: mosaicos configurables solo con plantillas https válidas', () => {
+  const cfg = require('../api/config');
+  const keep = { ...process.env };
+  try {
+    delete process.env.TILES_LIGHT_URL; assert.equal(cfg.tilesConfig(), null);
+    process.env.TILES_LIGHT_URL = 'http://x.test/{z}/{x}/{y}.png'; assert.equal(cfg.tilesConfig(), null);
+    process.env.TILES_LIGHT_URL = 'https://t.test/{z}/{x}/{y}.png'; process.env.TILES_ATTRIBUTION = 'Prov <b>';
+    const t = cfg.tilesConfig();
+    assert.equal(t.light, t.dark); assert.equal(t.attribution, 'Prov <b>');
+    process.env.TILES_DARK_URL = 'https://d.test/{z}/{x}/{y}.png'; assert.equal(cfg.tilesConfig().dark, 'https://d.test/{z}/{x}/{y}.png');
+  } finally { for (const k of ['TILES_LIGHT_URL', 'TILES_DARK_URL', 'TILES_ATTRIBUTION']) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } }
+});

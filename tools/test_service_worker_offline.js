@@ -156,7 +156,8 @@ test('install precarga el app shell', async () => {
   assert.match(keys[0], /-shell$/);
   const entries = await (await h.caches.open(keys[0])).keys();
   const paths = entries.map((r) => new URL(r.url).pathname).sort();
-  assert.equal(paths.length, 14);
+  assert.equal(paths.length, 15);
+  assert.ok(paths.includes('/app.js'));
   assert.ok(paths.includes('/index.html'));
   assert.ok(paths.includes('/fusion/fusion.js'));
   assert.ok(paths.includes('/landing-city-v1.webp'));
