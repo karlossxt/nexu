@@ -1134,6 +1134,8 @@ function showAlertFocus(a) {
   card.style.setProperty('--sac-color', visual.color);
   const icon=document.getElementById('sac-icon'); icon.style.background=visual.color; icon.innerHTML=glyphHTML(visual);
   banner.classList.add('open'); card.classList.add('open');
+  // En móvil la tarjeta de abajo ya trae el resumen y los botones: se cierra el globo del pin para no repetir la alerta.
+  if(window.matchMedia('(max-width:760px)').matches) setTimeout(()=>{ try { map.closePopup(); } catch(e) {} },0);
 }
 function clearAlertFocus() {
   selectAlertPin(null);
