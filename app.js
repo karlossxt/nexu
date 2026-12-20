@@ -731,7 +731,18 @@ function stopSystem() {
 }
 
 // === IA & GEOCODING ===
+// Freno: si /api/groq responde con un error de configuración (401/403/500/503), el navegador deja de
+// insistir 30 min. Sin esto, cada noticia se reintentaba en cada ciclo y la consola se llenaba de 500.
+const GROQ_BLOCK_MS = 30 * 60 * 1000;
+function groqBlocked() {
+  try { return Number(sessionStorage.getItem('zv_groq_block_until') || 0) > Date.now(); } catch(e) { return false; }
+}
+function blockGroq(status) {
+  try { sessionStorage.setItem('zv_groq_block_until', String(Date.now() + GROQ_BLOCK_MS)); } catch(e) {}
+  log(`⚠️ IA del navegador en pausa 30 min (respuesta ${status} de /api/groq).`, 'warn');
+}
 async function consultGroq(prompt, model, maxTokens=700) {
+  if(groqBlocked()) return null;
   const sel = document.getElementById('modelSelect');
   const GOOD = ['qwen/qwen3.8-27b', 'allam-2-7b'];
   const m = model || (sel && GOOD.includes(sel.value) ? sel.value : 'qwen/qwen3.8-27b');
@@ -751,6 +762,7 @@ async function consultGroq(prompt, model, maxTokens=700) {
         temperature: 0.2,
         max_tokens: Math.max(80, Math.min(1200, maxTokens))
       }) });
+      if([401,403,500,503].includes(response.status)) { blockGroq(response.status); return null; }
       const data = await response.json();
       if(data.error) { if(data.error.status === 429 && retries < 3) { await new Promise(r => setTimeout(r, 10000)); retries++; continue; } return null; }
       const msg = data.choices?.[0]?.message;
