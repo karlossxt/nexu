@@ -1529,6 +1529,13 @@ body.operator-authorized .agenda-import-btn{ display:inline-flex; }
   body.user-mode:not(.left-rail) #panel-left .pl-content,
   body.user-mode:not(.right-rail) #panel-right .pr-body{ min-height:0; }
 }
+/* Móvil: la leyenda de calor/tráfico no debe tapar la barra de herramientas del mapa ni la tarjeta de la alerta. */
+@media(max-width:760px){
+  body.user-mode .traffic-legend{bottom:calc(84px + env(safe-area-inset-bottom));gap:8px;padding:6px 10px;font-size:10.5px}
+  body:has(.selected-alert-card.open) .traffic-legend{display:none!important}
+}
+/* El selector de estado (con conteo) necesita ancho: ocupa su fila y "Últimos días" baja si no cabe. */
+.risk-form #ctx-state{flex:2 1 230px}
 </style>
 <!-- FUSIÓN VíaSegura · estilos de las features nuevas -->
 <link rel="stylesheet" href="/fusion/fusion.css?v=22" />
