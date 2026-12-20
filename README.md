@@ -296,3 +296,8 @@ En cada ciclo el worker revisa las alertas **con kilómetro** creadas en las úl
 ```sql
 select updated_at, last_stats->'location_health' as salud_ubicacion from public.worker_status;
 ```
+
+## app.js y mosaicos del mapa
+
+- El script principal de la app vive en `app.js` (antes estaba inline en `index.html`). Se sirve con hash en la URL (`/app.js?v=<hash>`) y caché inmutable: **tras editar `app.js` corre `npm run stamp`**, que actualiza el hash en `index.html` y `service-worker.js` (las pruebas fallan si no coincide).
+- Proveedor de mosaicos: por defecto OpenStreetMap. Para cambiarlo sin desplegar código, define en Vercel `TILES_LIGHT_URL`, `TILES_DARK_URL` (opcional) y `TILES_ATTRIBUTION`: plantillas `https://…/{z}/{x}/{y}.png`.

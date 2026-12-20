@@ -4,6 +4,7 @@
     { "src": "*.html", "use": "@vercel/static" },
     { "src": "casetas-data.js", "use": "@vercel/static" },
     { "src": "red-vial.js", "use": "@vercel/static" },
+    { "src": "app.js", "use": "@vercel/static" },
     { "src": "manifest.webmanifest", "use": "@vercel/static" },
     { "src": "service-worker.js", "use": "@vercel/static" },
     { "src": "fusion/*", "use": "@vercel/static" },
@@ -40,6 +41,10 @@
     },
     {
       "source": "/fusion/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/app.js",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
