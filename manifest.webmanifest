@@ -1,6 +1,7 @@
 {
   "name": "Zero Vial — Panorama vial y de seguridad de México",
   "short_name": "Zero Vial",
+  "id": "/",
   "description": "Alertas viales y de seguridad en carretera con fuentes identificadas, ubicación aproximada y modo viaje sin conexión.",
   "lang": "es-MX",
   "dir": "ltr",
