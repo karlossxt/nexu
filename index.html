@@ -1533,6 +1533,8 @@ body.operator-authorized .agenda-import-btn{ display:inline-flex; }
 @media(max-width:760px){
   body.user-mode .traffic-legend{bottom:calc(84px + env(safe-area-inset-bottom));gap:8px;padding:6px 10px;font-size:10.5px}
   body:has(.selected-alert-card.open) .traffic-legend{display:none!important}
+  /* La tarjeta deja libre la columna del zoom (antes tapaba el botón "+"). */
+  body.user-mode .selected-alert-card,body.user-mode.left-rail .selected-alert-card,body.user-mode.right-rail .selected-alert-card{right:62px}
 }
 /* El selector de estado (con conteo) necesita ancho: ocupa su fila y "Últimos días" baja si no cabe. */
 .risk-form #ctx-state{flex:2 1 230px}
@@ -2452,7 +2454,7 @@ body.operator-authorized .agenda-import-btn{ display:inline-flex; }
 </div>
 
 <script src="red-vial.js"></script>
-<script src="/app.js?v=23867cb3a7"></script>
+<script src="/app.js?v=819d186bdc"></script>
 
 <!-- FUSIÓN VíaSegura · motor de features (Modo Viaje, Nocturno, PWA, Peajes, Analítica, PDF, Push) -->
 <script src="/fusion/fusion.js?v=26" defer></script>

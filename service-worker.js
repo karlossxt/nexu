@@ -15,7 +15,7 @@ const SHELL = [
   '/',
   '/index.html',
   '/red-vial.js',
-  '/app.js?v=23867cb3a7',
+  '/app.js?v=819d186bdc',
   '/casetas-data.js',
   '/fusion/fusion.css',
   '/fusion/polish.css',
